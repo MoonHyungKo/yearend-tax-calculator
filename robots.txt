@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moonhyungko.github.io/yearend-tax-calculator/sitemap.xml
