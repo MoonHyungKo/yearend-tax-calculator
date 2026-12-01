@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027년 최저임금 계산기 — 시급 10,700원 월급·주휴수당·실수령액·사장님 인건비</title>
+<meta name="description" content="2027년 최저임금 시급 10,700원(월 2,236,300원) 기준으로 내 월급·주휴수당·4대보험 공제 후 실수령액과, 사장님이 실제로 내는 사업주 4대보험·퇴직금 포함 총인건비를 한 번에 계산합니다. 최저임금 미달 여부와 부족액도 바로 확인하세요.">
+<meta name="keywords" content="2027년 최저임금, 최저임금 계산기, 2027 최저시급, 주휴수당 계산기, 알바 인건비, 4대보험 계산, 최저임금 미달, 209시간">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://moonhyungko.github.io/yearend-tax-calculator/minimum-wage-2027/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2027년 최저임금 계산기 — 시급 10,700원, 월급·주휴수당·사장님 인건비">
+<meta property="og:description" content="내 실수령액과 사장님 총인건비를 동시에. 2027년 최저임금 10,700원 기준 주휴수당·4대보험·퇴직금 충당 자동 계산.">
+<meta property="og:url" content="https://moonhyungko.github.io/yearend-tax-calculator/minimum-wage-2027/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --navy:#1D3557; --navy-2:#274b73; --mint:#0F9D8F; --mint-soft:#E6F7F5;
+  --cream:#FBF7F0; --ink:#1F2937; --sub:#5B6B7C; --line:#E3E9EF; --warn:#C0392B; --warn-bg:#FDEDEA;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;
+  line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header.hero{background:linear-gradient(150deg,var(--navy) 0%,var(--navy-2) 60%,#2f7f78 100%);color:#fff;padding:34px 0 30px}
+header.hero h1{font-size:clamp(1.35rem,3.6vw,1.95rem);line-height:1.35;margin:0 0 10px;letter-spacing:-.02em}
+header.hero p{margin:0;color:#d7e6ea;font-size:.95rem}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.badge{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 13px;font-size:.85rem}
+.badge b{color:#8ff0e2}
+main{padding:26px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(29,53,87,.05)}
+.card + .card{margin-top:16px}
+h2{font-size:1.15rem;margin:0 0 12px;letter-spacing:-.01em}
+h2 .sub{font-size:.82rem;color:var(--sub);font-weight:400;margin-left:6px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{flex:1 1 140px;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:12px;
+  padding:12px 10px;font-size:.95rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.tabs button[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:.86rem;color:var(--sub);font-weight:600}
+label .hint{font-weight:400;color:#93a2b1}
+input[type=number],input[type=text],select{font-family:inherit;font-size:1rem;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;background:#FFFDF5;color:var(--ink);width:100%;-webkit-appearance:none;appearance:none}
+input[type=number]{font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:var(--mint)}
+input[type=range]{width:100%;accent-color:var(--mint)}
+.row-range{display:flex;align-items:center;gap:10px}
+.row-range input[type=range]{flex:1}
+.row-range .num{width:104px;flex:none}
+.check{display:flex;align-items:center;gap:9px;font-size:.9rem;color:var(--ink);font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--mint)}
+.verdict{margin-top:18px;border-radius:12px;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;
+  gap:10px;align-items:center;flex-wrap:wrap;background:var(--mint-soft);color:#0b6b60;border:1px solid #bfe9e1}
+.verdict.bad{background:var(--warn-bg);color:var(--warn);border-color:#f3c9c1}
+.verdict small{display:block;font-weight:500;font-size:.82rem;opacity:.85;margin-top:2px}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.res{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.res .k{font-size:.8rem;color:var(--sub);font-weight:600}
+.res .v{font-size:clamp(1.05rem,2.6vw,1.42rem);font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.res.accent{background:var(--navy);border-color:var(--navy);color:#fff}
+.res.accent .k{color:#b8cfe0}
+.res.accent .v{color:#8ff0e2}
+.res.warn{border-color:#f3c9c1;background:var(--warn-bg)}
+.res.warn .v{color:var(--warn)}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{background:#F6F9FB;color:var(--navy);font-size:.82rem;font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tr.total td{background:var(--mint-soft);font-weight:800;color:#0b6b60}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ad-slot{border:1px dashed #cfd8e3;border-radius:12px;background:#fff;color:#9aa8b6;font-size:.78rem;
+  display:flex;align-items:center;justify-content:center;min-height:96px;margin:18px 0;text-align:center}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+details summary{cursor:pointer;font-weight:700;font-size:.95rem;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--mint);font-weight:800}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 0;font-size:.9rem;color:#39485a}
+.notes{font-size:.83rem;color:var(--sub)}
+.notes li{margin-bottom:6px}
+footer{padding:28px 0 44px;text-align:center;color:#8794a2;font-size:.78rem}
+.tip{font-size:.8rem;color:var(--sub);margin-top:8px}
+.hide{display:none !important}
+@media (max-width:680px){
+  .grid{grid-template-columns:1fr}
+  .results{grid-template-columns:1fr 1fr}
+  .res.accent{grid-column:1/-1}
+  table{font-size:.86rem}
+  th,td{padding:9px 5px}
+}
+@media print{.ad-slot,.tabs{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>2027년 최저임금 계산기</h1>
+    <p>시급 10,700원 · 주 40시간 월 2,236,300원 기준 — 내 월급과 사장님 총인건비를 같이 계산합니다.</p>
+    <div class="badges">
+      <span class="badge">시급 <b>10,700원</b> (+380원, 3.7%)</span>
+      <span class="badge">월 환산 <b>2,236,300원</b> (209시간)</span>
+      <span class="badge">적용 <b>2027.1.1</b> ~ 12.31</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="ad-slot" aria-hidden="true">광고 영역 (상단)</div>
+
+  <section class="card" aria-labelledby="calc-h">
+    <div class="tabs" role="tablist">
+      <button id="tab-worker" role="tab" aria-selected="true" aria-controls="panel" data-mode="worker">알바생 · 내 월급</button>
+      <button id="tab-owner" role="tab" aria-selected="false" aria-controls="panel" data-mode="owner">사장님 · 인건비</button>
+    </div>
+    <h2 id="calc-h">조건을 넣으면 바로 계산됩니다 <span class="sub">숫자만 바꿔도 즉시 반영</span></h2>
+
+    <form id="form" onsubmit="return false">
+      <div class="grid">
+        <div class="field">
+          <label for="mode">근무 형태</label>
+          <select id="mode">
+            <option value="hourly">시급제</option>
+            <option value="monthly">월급제 (세전 월급 입력)</option>
+            <option value="inclusive">주휴수당 포함 시급</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="weekHours">주 소정근로시간 <span class="hint">(계약서 기준, 휴게 제외)</span></label>
+          <div class="row-range">
+            <input type="range" id="weekHoursRange" min="1" max="52" step="1" value="40" aria-label="주 소정근로시간 슬라이더">
+            <input type="number" id="weekHours" class="num" min="1" max="52" step="1" value="40" inputmode="numeric">
+          </div>
+        </div>
+        <div class="field" id="wageField">
+          <label for="wage" id="wageLabel">시급 (2027년)</label>
+          <input type="number" id="wage" min="0" step="10" value="10700" inputmode="numeric">
+        </div>
+        <div class="field hide" id="salaryField">
+          <label for="salary">세전 월급 (월급제)</label>
+          <input type="number" id="salary" min="0" step="10000" value="2236300" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="wage26">2026년 시급 <span class="hint">(비교용, 기본 10,320원)</span></label>
+          <input type="number" id="wage26" min="0" step="10" value="10320" inputmode="numeric">
+        </div>
+        <div class="field" id="ownerOnly1">
+          <label for="sanjae">산재보험 업종</label>
+          <select id="sanjae">
+            <option value="0.0086">도소매·음식·숙박업 (0.8%+0.06%)</option>
+            <option value="0.0086">기타의 각종사업 (0.8%+0.06%)</option>
+            <option value="0.0066">전문·보건·교육·여가 (0.6%+0.06%)</option>
+            <option value="0.0096">출판·인쇄·제본업 (0.9%+0.06%)</option>
+            <option value="0.0166">식료품 제조업 (1.6%+0.06%)</option>
+            <option value="0.0356">건설업 (3.5%+0.06%)</option>
+          </select>
+        </div>
+        <div class="field full" id="ownerOnly2">
+          <label class="check"><input type="checkbox" id="severance" checked> 퇴직금 대상 (1년 이상 계속 근로) — 월급의 1/12을 충당으로 계산</label>
+          <label class="check"><input type="checkbox" id="duruni" checked> 두루누리 대상 여부 확인 (10인 미만 사업장)</label>
+        </div>
+      </div>
+      <p class="tip">※ 2027년 4대보험은 국민연금 10%(근로자 5%)·건강보험 7.19%(3.595%)·장기요양 건보료의 13.90%·고용보험 1.8%(0.9%) 기준입니다. 고용보험 인상안(2.0%)은 아직 확정 전이라 반영하지 않았습니다.</p>
+    </form>
+
+    <div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+
+    <div id="panel">
+      <div class="results" id="results"></div>
+
+      <div class="scroll">
+        <table id="breakdown" aria-label="상세 계산 내역">
+          <caption class="hide">상세 계산</caption>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="ownerNote" class="tip hide"></div>
+    </div>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true">광고 영역 (중단)</div>
+
+  <section class="card">
+    <h2>주 소정근로시간별 2027년 최저임금 월급 <span class="sub">주휴수당 포함 · 10,700원 기준</span></h2>
+    <div class="scroll">
+      <table id="weekTable">
+        <thead><tr><th>주 소정근로</th><th>주휴</th><th>주급(주휴 포함)</th><th>월 유급시간</th><th>월급(세전)</th><th>4대보험(근로자)</th><th>보험 공제 후</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="tip">주 15시간 미만은 주휴수당이 없고 4대보험(국민연금·건강보험·고용보험) 대상도 아닙니다(산재만 적용).</p>
+  </section>
+
+  <section class="card">
+    <h2>2026년 vs 2027년 <span class="sub">최저임금 기준</span></h2>
+    <div class="scroll">
+      <table id="yearTable">
+        <thead><tr><th>구분</th><th>2026년</th><th>2027년</th><th>차이</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true">광고 영역 (하단)</div>
+
+  <section class="card">
+    <h2>자주 묻는 질문</h2>
+    <div id="faq">
+      <details><summary>2027년 최저임금 월급은 얼마인가요?</summary><p>시간급 10,700원이고 주 40시간·주휴 포함 209시간 기준 <b>월 2,236,300원</b>입니다. 2026년 10,320원(월 2,156,880원)보다 380원(3.7%) 올랐고, 2027년 1월 1일부터 업종 구분 없이 모든 사업장에 적용됩니다.</p></details>
+      <details><summary>주 20시간 알바의 2027년 월급은요?</summary><p>주휴 4시간이 더해져 월 104시간이 되고 10,700원을 곱해 <b>1,112,800원</b>입니다. 주 15시간 이상이면 주휴수당이 붙고, 월 60시간 이상이라 4대보험 대상입니다.</p></details>
+      <details><summary>시급이 올랐는데 실수령액이 덜 오르는 이유는?</summary><p>2027년에는 국민연금이 4.75%에서 5.0%로, 장기요양이 건강보험료의 13.14%에서 13.90%로 오릅니다. 주 40시간 기준 세전은 79,420원 오르지만 4대보험이 13,920원 더 빠져 실제로는 <b>65,500원</b> 늘어납니다.</p></details>
+      <details><summary>월급제인데 최저임금에 맞는지 어떻게 보나요?</summary><p>월급을 209시간(주 40시간 기준)으로 나눕니다. 2027년에는 <b>2,236,300원 미만이면 미달</b>입니다. 이 계산기는 월급제를 선택하면 자동으로 환산해 판정합니다.</p></details>
+      <details><summary>"주휴수당 포함 시급"으로 계약하면 어떻게 되나요?</summary><p>표시된 시급을 그대로 최저임금과 비교하면 안 됩니다. 실제 시급 = 표시 시급 × 주 소정 ÷ (주 소정 + 주휴)로 되돌려야 합니다. 주 20시간에 "포함 시급 12,000원"이면 실제 시급은 10,000원으로, 2027년 기준 미달입니다.</p></details>
+      <details><summary>사장님은 직원 1명에 월 얼마를 더 내나요?</summary><p>사업주 4대보험은 월급의 약 11.1%, 퇴직금 충당은 8.33%입니다. 합쳐 <b>월급의 약 19.4%</b>가 월급 위에 붙습니다. 주 40시간 최저임금 기준으로 월급 2,236,300원 + 사업주 부담 434,668원 = <b>월 2,670,968원</b>입니다.</p></details>
+      <details><summary>5인 미만 가게도 최저임금·주휴수당을 줘야 하나요?</summary><p>네. 5인 미만에서 빠지는 것은 연장·야간·휴일 가산수당과 연차입니다. 최저임금, 주 15시간 이상 주휴수당, 4대보험, 1년 이상 퇴직금은 그대로 적용됩니다.</p></details>
+      <details><summary>계산 결과가 실제 급여명세서와 다른 이유는?</summary><p>이 계산기는 4대보험만 정확히 계산하고 근로소득세·지방소득세는 넣지 않았습니다(부양가족·간이세액표에 따라 달라짐). 또 비과세 식대, 연장·야간·휴일 가산수당, 사업장별 산재 할인·할증은 반영하지 않습니다.</p></details>
+    </div>
+  </section>
+
+  <section class="card notes">
+    <h2>계산 기준과 한계</h2>
+    <ul>
+      <li><b>최저임금</b>: 고용노동부고시 제2026-60호(2026.8.5) — 시간급 10,700원, 월 환산 2,236,300원(주 40시간·209시간), 2027.1.1~12.31 적용.</li>
+      <li><b>주휴수당</b>: 근로기준법 제55조·시행령 제30조. 주 15시간 이상·소정근로일 개근 시, 주휴시간 = 주 소정 ÷ 40 × 8(최대 8시간).</li>
+      <li><b>근로자 4대보험(2027)</b>: 국민연금 5%(기준소득월액 상한 659만·하한 41만), 건강보험 3.595%, 장기요양 = 건강보험료 × 13.90%, 고용보험 0.9%. 각 보험료 10원 미만 절사.</li>
+      <li><b>사업주 부담</b>: 근로자와 같은 비율 + 고용안정·직업능력개발 0.25%(150인 미만) + 산재보험(업종별, 기본 도소매·음식·숙박업 0.8% + 출퇴근재해 0.06%). 2027년 업종별 요율은 12월 고시 전이라 2026년 요율입니다.</li>
+      <li><b>고용보험</b>: 실업급여 2.0%(근로자 1.0%)는 정부안으로 확정 전이라 현행 1.8%(0.9%)로 계산합니다.</li>
+      <li><b>미포함</b>: 근로소득세·지방소득세, 연장·야간·휴일 가산수당, 연차수당, 비과세 식대·교통비 조정, 두루누리 실제 심사 결과, 사업장별 개별실적요율.</li>
+      <li><b>참고용</b>: 정확한 보험료·급여는 4대사회보험 정보연계센터(4insure.or.kr), 근로복지공단(1588-0075), 고용노동부 상담(1350)에서 확인하세요.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  2027년 최저임금 계산기 · 기준일 2026-12-01 · 참고용 계산 도구이며 법률·세무 자문이 아닙니다.
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2027년 최저임금 계산기",
+  "url": "https://moonhyungko.github.io/yearend-tax-calculator/minimum-wage-2027/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "inLanguage": "ko-KR",
+  "description": "2027년 최저임금 시급 10,700원 기준으로 주휴수당 포함 월급, 근로자 4대보험 공제 후 실수령액, 사업주 4대보험과 퇴직금 충당을 포함한 총인건비, 최저임금 미달 여부를 계산합니다.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "featureList": [
+    "주휴수당 포함 월급 계산",
+    "근로자 4대보험 공제 계산",
+    "사업주 4대보험·퇴직금 충당 총인건비 계산",
+    "월급제·주휴포함시급제 최저임금 환산 판정",
+    "2026년 대비 인상액 비교"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"2027년 최저임금 월급은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"시간급 10,700원이고 주 40시간·주휴 포함 209시간 기준 월 2,236,300원입니다. 2026년 10,320원보다 380원(3.7%) 올랐고 2027년 1월 1일부터 업종 구분 없이 모든 사업장에 적용됩니다."}},
+    {"@type":"Question","name":"주 20시간 알바의 2027년 월급은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"주휴 4시간이 더해져 월 104시간이 되고 10,700원을 곱해 1,112,800원입니다."}},
+    {"@type":"Question","name":"시급이 올랐는데 실수령액이 덜 오르는 이유는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2027년 국민연금이 4.75%에서 5.0%로, 장기요양이 건강보험료의 13.14%에서 13.90%로 오르기 때문입니다. 세전 79,420원 인상 중 13,920원이 4대보험으로 더 빠져 실수령은 65,500원 늘어납니다."}},
+    {"@type":"Question","name":"월급제인데 최저임금에 맞는지 어떻게 확인하나요?","acceptedAnswer":{"@type":"Answer","text":"월급을 209시간(주 40시간 기준)으로 나눕니다. 2027년에는 2,236,300원 미만이면 최저임금 미달입니다."}},
+    {"@type":"Question","name":"주휴수당 포함 시급은 어떻게 판정하나요?","acceptedAnswer":{"@type":"Answer","text":"표시 시급을 실제 시급으로 되돌려야 합니다. 실제 시급 = 표시 시급 × 주 소정 ÷ (주 소정 + 주휴). 주 20시간에 포함 시급 12,000원이면 실제 시급은 10,000원으로 2027년 기준 미달입니다."}},
+    {"@type":"Question","name":"사장님은 직원 1명에 월 얼마를 더 부담하나요?","acceptedAnswer":{"@type":"Answer","text":"사업주 4대보험이 월급의 약 11.1%, 퇴직금 충당이 8.33%로 합쳐 약 19.4%입니다. 주 40시간 최저임금 기준 월 2,670,968원입니다."}},
+    {"@type":"Question","name":"5인 미만 가게도 최저임금과 주휴수당을 지켜야 하나요?","acceptedAnswer":{"@type":"Answer","text":"네. 5인 미만에서 빠지는 것은 연장·야간·휴일 가산수당과 연차이며, 최저임금·주휴수당·4대보험·퇴직금은 적용됩니다."}},
+    {"@type":"Question","name":"계산 결과가 급여명세서와 다른 이유는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"근로소득세·지방소득세, 비과세 식대, 가산수당, 사업장별 산재 할인·할증은 반영하지 않기 때문입니다."}}
+  ]
+}
+</script>
+
+<script>
+/* ---------- 계산 코어 ---------- */
+var WAGE = { y26: 10320, y27: 10700 };
+var RATE = {
+  y27: { np: 0.05, hi: 0.03595, ltc: 0.139, ei: 0.009, stab: 0.0025, cap: 6590000, floor: 410000 },
+  y26: { np: 0.0475, hi: 0.03595, ltc: 0.1314, ei: 0.009, stab: 0.0025, cap: 6590000, floor: 410000 }
+};
+var DURUNI_LIMIT = 87400, DURUNI_WAGE_CAP = 2700000, INS_HOURS = 60;
+
+function floor10(x) { return Math.floor(x / 10 + 1e-9) * 10; }
+function holidayHours(weekHours) { return weekHours < 15 ? 0 : Math.min(weekHours, 40) / 40 * 8; }
+function monthHours(weekHours) { return Math.floor((weekHours + holidayHours(weekHours)) * 365 / 7 / 12 + 0.5); }
+
+function grossPay(input, year) {
+  var wh = input.weekHours, mh = monthHours(wh), key = year === 'y27' ? 'y27' : 'y26';
+  if (input.mode === 'monthly' && key === 'y27') return Math.round(Number(input.salary) || 0);
+  if (input.mode === 'monthly') return Math.round((Number(input.wage26) || 0) * mh);
+  if (input.mode === 'inclusive') return Math.round((Number(input.wage) || 0) * wh * 365 / 7 / 12);
+  return Math.round((key === 'y27' ? Number(input.wage) : Number(input.wage26)) || 0) * mh;
+}
+function hourlyOf(input) {
+  var mh = monthHours(input.weekHours);
+  if (input.mode === 'monthly') return mh ? (Number(input.salary) || 0) / mh : 0;
+  if (input.mode === 'inclusive') {
+    var wh = input.weekHours, hh = holidayHours(wh);
+    return wh + hh ? (Number(input.wage) || 0) * wh / (wh + hh) : 0;
+  }
+  return Number(input.wage) || 0;
+}
+function insuredOf(gross, input) { return monthHours(input.weekHours) >= INS_HOURS && gross > 0; }
+
+function workerInsurance(gross, year, insured) {
+  var r = RATE[year], o = { np: 0, hi: 0, ltc: 0, ei: 0, total: 0, insured: !!insured };
+  if (!insured) return o;
+  var base = Math.min(Math.max(gross, r.floor), r.cap);
+  o.np = floor10(base * r.np);
+  o.hi = floor10(gross * r.hi);
+  o.ltc = floor10(o.hi * r.ltc);
+  o.ei = floor10(gross * r.ei);
+  o.total = o.np + o.hi + o.ltc + o.ei;
+  return o;
+}
+function employerInsurance(gross, year, insured, sanjaeRate) {
+  var r = RATE[year], sr = (sanjaeRate == null ? 0.0086 : sanjaeRate);
+  var o = { np: 0, hi: 0, ltc: 0, ei: 0, stab: 0, sanjae: floor10(gross * sr), total: 0, insured: !!insured };
+  if (!insured) { o.total = o.sanjae; return o; }
+  var base = Math.min(Math.max(gross, r.floor), r.cap);
+  o.np = floor10(base * r.np);
+  o.hi = floor10(gross * r.hi);
+  o.ltc = floor10(o.hi * r.ltc);
+  o.ei = floor10(gross * r.ei);
+  o.stab = floor10(gross * r.stab);
+  o.total = o.np + o.hi + o.ltc + o.ei + o.stab + o.sanjae;
+  return o;
+}
+function severanceOf(gross, useSeverance) { return useSeverance ? Math.round(gross / 12) : 0; }
+function duruniOf(gross, empIns, enabled, employees) {
+  if (!enabled || employees >= 10 || gross >= DURUNI_WAGE_CAP || !empIns.insured) return { eligible: false, np: 0, ei: 0, total: 0 };
+  var np = Math.min(floor10(empIns.np * 0.8), DURUNI_LIMIT);
+  var ei = floor10(empIns.ei * 0.8);
+  return { eligible: true, np: np, ei: ei, total: np + ei };
+}
+
+function computeAll(input) {
+  var wh = Math.max(0, Math.min(52, Number(input.weekHours) || 0));
+  var inp = {
+    mode: input.mode, weekHours: wh, wage: input.wage, wage26: input.wage26, salary: input.salary
+  };
+  var gross27 = grossPay(inp, 'y27');
+  var gross26 = input.mode === 'monthly' ? grossPay(inp, 'y26') : Math.round((Number(input.wage26) || 0) * monthHours(wh));
+  var ins27 = workerInsurance(gross27, 'y27', insuredOf(gross27, inp));
+  var ins26 = workerInsurance(gross26, 'y26', insuredOf(gross26, inp));
+  var emp27 = employerInsurance(gross27, 'y27', insuredOf(gross27, inp), Number(input.sanjae));
+  var emp26 = employerInsurance(gross26, 'y26', insuredOf(gross26, inp), Number(input.sanjae));
+  var sevOn = !!input.severance && wh >= 15;  // 4주 평균 주 15시간 미만은 퇴직금 대상 아님
+  var sev27 = severanceOf(gross27, sevOn);
+  var sev26 = severanceOf(gross26, sevOn);
+  var tot27 = gross27 + emp27.total + sev27;
+  var tot26 = gross26 + emp26.total + sev26;
+  var hourly = hourlyOf(inp);
+  var shortPerHour = Math.max(0, WAGE.y27 - hourly);
+  var mh = monthHours(wh);
+  var weekly = [];
+  [10, 15, 20, 25, 30, 35, 40].forEach(function (h) {
+    var g = Math.round(hourly * monthHours(h));
+    var wi = workerInsurance(g, 'y27', monthHours(h) >= INS_HOURS);
+    weekly.push({
+      weekHours: h, holidayHours: holidayHours(h), monthHours: monthHours(h),
+      weekPay: Math.round(hourly * (h + holidayHours(h))), gross: g, workerIns: wi.total
+    });
+  });
+  return {
+    gross27: gross27, gross26: gross26,
+    monthHours: mh, holidayHours: holidayHours(wh),
+    weekPay: Math.round(hourly * (wh + holidayHours(wh))),
+    hourly: hourly, hourlyWage: Number(input.wage) || 0,
+    worker27: ins27, worker26: ins26,
+    net27: gross27 - ins27.total,
+    net26: gross26 - ins26.total,
+    employer27: emp27, employer26: emp26,
+    severance27: sev27, severance26: sev26,
+    totalCost27: tot27, totalCost26: tot26,
+    costIncrease: tot27 - tot26,
+    costIncreaseRate: tot26 ? (tot27 / tot26 - 1) : 0,
+    annualCost27: tot27 * 12,
+    shortPerHour: shortPerHour, shortMonthly: Math.round(shortPerHour * mh),
+    pass: shortPerHour <= 0.0001,
+    duruni: duruniOf(gross27, emp27, !!input.duruni, Number(input.employees) || 0),
+    weekly: weekly
+  };
+}
+/* ---------- 렌더 ---------- */
+var $ = function (id) { return document.getElementById(id); };
+function comma(n) {
+  var v = Math.round(n) || 0, sign = v < 0 ? '-' : '', s = String(Math.abs(v));
+  return sign + s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function won(n) { return comma(n) + '원'; }
+var state = { mode: 'worker' };
+
+function readInput() {
+  return {
+    mode: $('mode').value,
+    weekHours: $('weekHours').value,
+    wage: $('wage').value,
+    salary: $('salary').value,
+    wage26: $('wage26').value,
+    sanjae: $('sanjae').value,
+    severance: $('severance').checked,
+    duruni: $('duruni').checked,
+    employees: 3
+  };
+}
+function syncMode() {
+  var m = $('mode').value;
+  $('salaryField').classList.toggle('hide', m !== 'monthly');
+  $('wageLabel').textContent = m === 'inclusive' ? '주휴수당 포함 시급 (2027년)' : (m === 'monthly' ? '시급 환산 참고값 (2027년)' : '시급 (2027년)');
+}
+function render() {
+  var r = computeAll(readInput());
+  var m = $('mode').value;
+  var owner = state.mode === 'owner';
+
+  var v = $('verdict');
+  if (r.pass) {
+    v.className = 'verdict';
+    v.innerHTML = '<span>2027년 최저임금 충족<small>환산 시급 ' + comma(Math.round(r.hourly)) + '원 · 기준 10,700원</small></span><b>OK</b>';
+  } else {
+    v.className = 'verdict bad';
+    v.innerHTML = '<span>2027년 최저임금 미달<small>환산 시급 ' + r.hourly.toFixed(0) + '원 · 시간당 ' + comma(Math.round(r.shortPerHour)) + '원 부족 · 월 약 ' + won(r.shortMonthly) + ' 부족</small></span><b>확인 필요</b>';
+  }
+
+  var cards = [];
+  if (!owner) {
+    cards.push({ k: '세전 월급 (주휴 포함)', v: won(r.gross27), cls: '' });
+    cards.push({ k: '4대보험 공제', v: '-' + won(r.worker27.total), cls: '' });
+    cards.push({ k: '보험 공제 후', v: won(r.net27), cls: 'accent' });
+    cards.push({ k: '주휴수당 (주 ' + r.holidayHours + '시간)', v: won(Math.round(r.holidayHours * r.hourly)), cls: '' });
+    cards.push({ k: '월 유급시간', v: r.monthHours + '시간', cls: '' });
+    cards.push({ k: '2026년 대비 (보험 후)', v: (r.net27 - r.net26 >= 0 ? '+' : '') + won(r.net27 - r.net26), cls: '' });
+  } else {
+    cards.push({ k: '세전 월급', v: won(r.gross27), cls: '' });
+    cards.push({ k: '사업주 4대보험', v: won(r.employer27.total), cls: '' });
+    cards.push({ k: '퇴직금 충당', v: won(r.severance27), cls: '' });
+    cards.push({ k: '월 총인건비', v: won(r.totalCost27), cls: 'accent' });
+    cards.push({ k: '2026년 대비 증가', v: '+' + won(r.costIncrease), cls: 'warn' });
+    cards.push({ k: '두루누리 예상', v: r.duruni.eligible ? won(r.duruni.total) : '대상 아님', cls: '' });
+  }
+  $('results').innerHTML = cards.map(function (c) {
+    return '<div class="res ' + c.cls + '"><div class="k">' + c.k + '</div><div class="v">' + c.v + '</div></div>';
+  }).join('');
+
+  var rows = [];
+  function tr(a, b, total) { return '<tr' + (total ? ' class="total"' : '') + '><td>' + a + '</td><td>' + b + '</td></tr>'; }
+  rows.push(tr('주 소정근로시간', r.weekHoursText || ($('weekHours').value + '시간')));
+  rows.push(tr('주휴시간 (주 ' + r.holidayHours + '시간)', won(Math.round(r.holidayHours * r.hourly))));
+  rows.push(tr('주급 (주휴 포함)', won(r.weekPay)));
+  rows.push(tr('월 유급시간', r.monthHours + '시간'));
+  rows.push(tr('세전 월급', won(r.gross27)));
+  if (r.worker27.insured) {
+    rows.push(tr('국민연금 (5%)', '-' + won(r.worker27.np)));
+    rows.push(tr('건강보험 (3.595%)', '-' + won(r.worker27.hi)));
+    rows.push(tr('장기요양 (건보료의 13.90%)', '-' + won(r.worker27.ltc)));
+    rows.push(tr('고용보험 (0.9%)', '-' + won(r.worker27.ei)));
+    rows.push(tr('보험 공제 후 월급', won(r.net27), true));
+  } else {
+    rows.push(tr('4대보험', '월 60시간 미만 — 산재보험만 적용'));
+    rows.push(tr('보험 공제 후 월급', won(r.gross27), true));
+  }
+  if (owner) {
+    rows.push(tr('사업주 국민연금 (5%)', won(r.employer27.np)));
+    rows.push(tr('사업주 건강보험 (3.595%)', won(r.employer27.hi)));
+    rows.push(tr('사업주 장기요양', won(r.employer27.ltc)));
+    rows.push(tr('사업주 고용보험 (0.9%)', won(r.employer27.ei)));
+    rows.push(tr('고용안정·직업능력개발 (0.25%)', won(r.employer27.stab)));
+    rows.push(tr('산재보험 (업종별)', won(r.employer27.sanjae)));
+    rows.push(tr('사업주 4대보험 소계', won(r.employer27.total)));
+    rows.push(tr('퇴직금 충당 (월급 ÷ 12)', won(r.severance27)));
+    rows.push(tr('월 총인건비', won(r.totalCost27), true));
+    rows.push(tr('연 총인건비 (×12)', won(r.annualCost27)));
+    if (r.duruni.eligible) {
+      rows.push(tr('두루누리 지원 예상 (월)', '-' + won(r.duruni.total)));
+      rows.push(tr('지원 반영 후 월 총인건비', won(r.totalCost27 - r.duruni.total), true));
+    }
+  }
+  document.querySelector('#breakdown tbody').innerHTML = rows.join('');
+
+  var note = $('ownerNote');
+  if (owner) {
+    note.classList.remove('hide');
+    note.innerHTML = '사업주 부담은 월급의 <b>' + (r.employer27.total + r.severance27 ? Math.round((r.employer27.total + r.severance27) / r.gross27 * 100) : 0) + '%</b> 수준입니다. 2026년 대비 <b>' + (r.costIncreaseRate * 100).toFixed(1) + '%</b> 인상 — 시급 인상률(3.7%)보다 큰 이유는 4대보험 요율이 함께 올랐기 때문입니다.';
+  } else {
+    note.classList.add('hide');
+  }
+
+  document.querySelector('#weekTable tbody').innerHTML = r.weekly.map(function (w) {
+    return '<tr><td>주 ' + w.weekHours + '시간</td><td>' + (w.holidayHours ? w.holidayHours + '시간' : '없음') + '</td><td>' +
+      won(w.weekPay) + '</td><td>' + w.monthHours + '시간</td><td>' + won(w.gross) + '</td><td>' +
+      (w.workerIns ? '-' + won(w.workerIns) : '—') + '</td><td>' + won(w.gross - w.workerIns) + '</td></tr>';
+  }).join('');
+}
+
+function renderYears() {
+  var rows = [
+    ['시간급', won(10320), won(10700), '+380원'],
+    ['일급 (8시간)', won(10320 * 8), won(10700 * 8), '+' + won(3040)],
+    ['주급 (40시간+주휴 8시간)', won(10320 * 48), won(10700 * 48), '+' + won(18240)],
+    ['월 환산 (209시간)', won(10320 * 209), won(10700 * 209), '+' + won(79420)],
+    ['연 환산 (×12)', won(10320 * 209 * 12), won(10700 * 209 * 12), '+' + won(79420 * 12)]
+  ];
+  document.querySelector('#yearTable tbody').innerHTML = rows.map(function (r) {
+    return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td><b>' + r[2] + '</b></td><td>' + r[3] + '</td></tr>';
+  }).join('');
+}
+
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (btn) {
+  btn.addEventListener('click', function () {
+    state.mode = btn.dataset.mode;
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+      b.setAttribute('aria-selected', String(b === btn));
+    });
+    $('ownerOnly1').classList.toggle('hide', state.mode !== 'owner');
+    $('ownerOnly2').classList.toggle('hide', state.mode !== 'owner');
+    render();
+  });
+});
+$('weekHoursRange').addEventListener('input', function () {
+  $('weekHours').value = this.value; render();
+});
+$('weekHours').addEventListener('input', function () {
+  var v = Math.max(1, Math.min(52, Number(this.value) || 0));
+  $('weekHoursRange').value = v; render();
+});
+$('mode').addEventListener('change', function () { syncMode(); render(); });
+['wage', 'salary', 'wage26'].forEach(function (id) {
+  $(id).addEventListener('input', render);
+});
+$('sanjae').addEventListener('change', render);
+$('severance').addEventListener('change', render);
+$('duruni').addEventListener('change', render);
+
+$('ownerOnly1').classList.add('hide');
+$('ownerOnly2').classList.add('hide');
+syncMode();
+render();
+renderYears();
+</script>
+</body>
+</html>
