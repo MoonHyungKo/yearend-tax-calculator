@@ -443,7 +443,7 @@ function render() {
     cards.push({ k: '사업주 4대보험', v: won(r.employer27.total), cls: '' });
     cards.push({ k: '퇴직금 충당', v: won(r.severance27), cls: '' });
     cards.push({ k: '월 총인건비', v: won(r.totalCost27), cls: 'accent' });
-    cards.push({ k: '2026년 대비 증가', v: '+' + won(r.costIncrease), cls: 'warn' });
+    cards.push({ k: '2026년 대비 증가', v: (r.costIncrease >= 0 ? '+' : '') + won(r.costIncrease), cls: 'warn' });
     cards.push({ k: '두루누리 예상', v: r.duruni.eligible ? won(r.duruni.total) : '대상 아님', cls: '' });
   }
   $('results').innerHTML = cards.map(function (c) {
@@ -488,7 +488,10 @@ function render() {
   var note = $('ownerNote');
   if (owner) {
     note.classList.remove('hide');
-    note.innerHTML = '사업주 부담은 월급의 <b>' + (r.employer27.total + r.severance27 ? Math.round((r.employer27.total + r.severance27) / r.gross27 * 100) : 0) + '%</b> 수준입니다. 2026년 대비 <b>' + (r.costIncreaseRate * 100).toFixed(1) + '%</b> 인상 — 시급 인상률(3.7%)보다 큰 이유는 4대보험 요율이 함께 올랐기 때문입니다.';
+    var rateTxt = r.costIncreaseRate >= 0
+      ? '2026년 대비 <b>' + (r.costIncreaseRate * 100).toFixed(1) + '% 인상</b> — 시급 인상률(3.7%)보다 큰 이유는 4대보험 요율이 함께 올랐기 때문입니다.'
+      : '2026년 대비 <b>' + (Math.abs(r.costIncreaseRate) * 100).toFixed(1) + '% 감소</b> — 입력한 시급이 2026년 기준보다 낮습니다.';
+    note.innerHTML = '사업주 부담은 월급의 <b>' + (r.gross27 ? Math.round((r.employer27.total + r.severance27) / r.gross27 * 100) : 0) + '%</b> 수준입니다. ' + rateTxt;
   } else {
     note.classList.add('hide');
   }
