@@ -379,7 +379,7 @@
       <dd>넘어가지 않습니다. 당해연도 사용분만 인정됩니다. 한도를 채웠다면 남은 12월에는 공제율이 높은 체크카드·현금영수증(30%), 전통시장·대중교통(40%) 결제가 유리합니다.</dd>
 
       <dt>연금저축과 IRP는 합쳐서 900만원까지인가요?</dt>
-      <dd>그렇습니다. 연금저축 단독 600만원, IRP 등 퇴직연금계좌와 합산하면 연 900만원까지 세액공제 대상입니다. 연금저축에 900만원을 몰아 넣으면 300만원은 공제받지 못하므로 <b>연금저축 600만원 + IRP 300만원</b>으로 나누는 것이 일반적입니다. 공제율은 총급여 5,500만원 이하 16.5%, 초과 13.2%입니다(지방소득세 포함).</dd>
+      <dd>그렇습니다. 연금저축 단독 600만원, IRP 등 퇴직연금계좌와 합산하면 연 900만원까지 세액공제 대상입니다. 연금저축에 900만원을 몰아 넣으면 300만원은 공제받지 못하므로 <b>연금저축 600만원 + IRP 300만원</b>으로 나누는 것이 일반적입니다. 공제율은 소득세 기준 총급여 5,500만원 이하 15%, 초과 12%이고, 지방소득세 10%를 더하면 16.5%·13.2%가 됩니다.</dd>
 
       <dt>자녀가 있으면 카드 공제 한도가 얼마나 늘어나나요?</dt>
       <dd>2026년 귀속부터 기본공제 대상 자녀가 있으면 기본한도가 늘어납니다. 총급여 7,000만원 이하 기준 자녀 1명 <b>350만원</b>, 2명 이상 <b>400만원</b>(자녀 없음 300만원)이고, 7,000만원 초과는 275만원·300만원(자녀 없음 250만원)입니다. 전통시장·대중교통·문화비 추가한도(300만원/200만원)는 별도로 적용됩니다.</dd>
@@ -396,7 +396,7 @@
 
   <div class="disclaimer">
     <b>계산 기준과 한계</b><br>
-    이 도구는 2026년 귀속(2027년 1~2월 정산) 기준의 <b>간이 추정</b>입니다. 다음 항목은 반영하지 않습니다: 의료비·교육비·보험료·기부금·주택자금(전세대출 등) 공제, 표준세액공제, 원천징수된 기납부세액, 연금계좌 ISA 전환 추가한도, 부양가족 소득요건 심사. 국민연금 보험료는 총급여의 4.5%를 가정했습니다. 실제 세액은 홈택스 연말정산 미리보기 또는 세무 전문가를 통해 확인하세요. 이 페이지는 세무 자문을 제공하지 않습니다.
+    이 도구는 2026년 귀속(2027년 1~2월 정산) 기준의 <b>간이 추정</b>입니다. 다음 항목은 반영하지 않습니다: 의료비·교육비·보험료·기부금·주택자금(전세대출 등) 공제, 표준세액공제, 원천징수된 기납부세액, 연금계좌 ISA 전환 추가한도, 부양가족 소득요건 심사. 국민연금 보험료는 2026년 근로자 부담률 4.75%와 기준소득월액 상한(2026년 상반기 월 637만원·하반기 659만원)을 가정했습니다. 세액공제는 결정세액을 0원 밑으로 돌려주지 않으므로, 낼 세금이 없으면 절세액도 0원으로 계산됩니다. 실제 세액은 홈택스 연말정산 미리보기 또는 세무 전문가를 통해 확인하세요. 이 페이지는 세무 자문을 제공하지 않습니다.
     <br><br><b>참고:</b> 국세청 홈택스 · 국세상담센터 126 · 소득세법 · 조세특례제한법
   </div>
 
@@ -427,7 +427,7 @@
     var n = parseFloat(v);
     return isNaN(n) ? 0 : n;
   }
-  function man(id){ return num(id) * 10000; }
+  function man(id){ return Math.max(0, num(id)) * 10000; }   // 음수 입력은 0으로
 
   /* ---------- 세법 계산 ---------- */
 
@@ -530,13 +530,15 @@
   }
 
   /* ---------- 연금계좌 세액공제 ---------- */
+  // 소득세법 제59조의3: 공제율은 소득세 기준 15%(총급여 5,500만 이하)·12%(초과).
+  // 16.5%·13.2%는 지방소득세 10%를 더한 값이므로 여기서는 쓰지 않는다(총액은 아래 결정세액 계산에서 1.1배로 반영).
   function pensionCredit(gross, pensionSave, irp){
     var p = Math.min(pensionSave, 6000000);
     var i = Math.min(irp, Math.max(0, 9000000 - p));
     var eligible = p + i;
-    var rate = gross <= 55000000 ? 0.165 : 0.132;
+    var rate = gross <= 55000000 ? 0.15 : 0.12;
     return {
-      eligible: eligible, rate: rate, credit: eligible * rate,
+      eligible: eligible, rate: rate, rateLocal: rate * 1.1, credit: eligible * rate,
       pensionUsed: p, irpUsed: i,
       capLeft: 9000000 - eligible,
       overflow: (pensionSave - p) + (irp - i)
@@ -545,13 +547,26 @@
 
   /* ---------- 통합 세액 계산 ---------- */
   function computeAll(input){
+    // 입력 방어: 음수·NaN은 0으로 (render에서도 막지만 여기서도 보정)
+    function money(v){ var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+    input = {
+      gross: money(input.gross), dependents: input.dependents,
+      credit: money(input.credit), debit: money(input.debit), market: money(input.market),
+      transit: money(input.transit), culture: money(input.culture),
+      pension: money(input.pension), irp: money(input.irp), rent: money(input.rent),
+      childrenCredit: input.childrenCredit, childrenBasic: input.childrenBasic,
+      housing: money(input.housing)
+    };
     var gross = input.gross;
     var earnedDed = earnedIncomeDeduction(gross);
     var workIncome = gross - earnedDed;
 
     var basicDed = 1500000 * input.dependents;
-    var nationalPension = gross * 0.045;                 // 근로자 부담 4.5% 가정
-    var housingDed = Math.min(input.housing, 3000000) * 0.40;
+    // 국민연금 근로자 부담 4.75%(2026년, 총 9.5%의 절반)
+    // 기준소득월액 상한은 2026년 상반기 637만원·하반기 659만원 → 연간 상한 7,776만원으로 가정
+    var nationalPension = Math.min(gross, 77760000) * 0.0475;
+    // 주택청약 소득공제는 총급여 7,000만원 이하만 대상
+    var housingDed = gross <= 70000000 ? Math.min(input.housing, 3000000) * 0.40 : 0;
 
     var card = cardDeduction(gross, {
       credit: input.credit, debit: input.debit, market: input.market,
@@ -620,10 +635,13 @@
     var total = r.savings.card + r.savings.pension + r.savings.rent + r.savings.child;
 
     document.getElementById('total-save').textContent = wonText(total);
+    var anyDeduction = r.card.amount + r.pen.credit + r.rentCredit + r.childCredit;
     document.getElementById('total-save-sub').textContent =
       total > 0
         ? '같은 소득이라도 아무 공제도 없다면 ' + wonText(r.base.total) + '의 세금을 냅니다.'
-        : '입력한 공제 항목이 아직 없습니다. 카드 사용액이나 연금저축을 넣어 보세요.';
+        : anyDeduction > 0
+          ? '공제는 적용되지만 지금 계산으로는 낼 세금이 남아 있지 않아, 줄어드는 세금이 0원입니다.'
+          : '입력한 공제 항목이 아직 없습니다. 카드 사용액이나 연금저축을 넣어 보세요.';
     document.getElementById('final-tax').textContent = wonText(r.final.total);
     document.getElementById('base-tax').textContent = wonText(r.base.total);
     document.getElementById('tax-base').textContent = wonText(r.final.taxBase);
@@ -686,13 +704,27 @@
     document.getElementById('pension-detail').innerHTML =
       '<tr><td>연금저축 인정액 <span class="muted">(한도 600만원)</span></td><td class="num">' + wonText(r.pen.pensionUsed) + '</td></tr>' +
       '<tr><td>IRP 인정액 <span class="muted">(합산 900만원)</span></td><td class="num">' + wonText(r.pen.irpUsed) + '</td></tr>' +
-      '<tr><td>적용 공제율</td><td class="num">' + (r.pen.rate * 100).toFixed(1) + '%</td></tr>' +
+      '<tr><td>적용 공제율 <span class="muted">(지방소득세 포함 ' + (r.pen.rateLocal * 100).toFixed(1) + '%)</span></td><td class="num">' + (r.pen.rate * 100).toFixed(1) + '%</td></tr>' +
       '<tr class="total"><td>세액공제액</td><td class="num">' + wonText(r.pen.credit) + '</td></tr>';
 
+    // 남은 한도는 '지금 남아 있는 결정세액'까지만 효과가 있다(세액공제는 세금을 0원 밑으로 돌려주지 않음)
+    var taxLeft = r.final.finalTax;                       // 남은 결정세액(국세)
+    var extraCredit = r.pen.capLeft * r.pen.rate;         // 남은 한도를 다 채웠을 때의 소득세 공제액
+    var extraSave = Math.round(Math.min(extraCredit, taxLeft) * 1.1);  // 실제로 줄어드는 세금(지방소득세 포함)
     var pcall = '';
-    if (r.pen.capLeft > 0){
-      pcall += '<div class="callout"><b>' + wonText(r.pen.capLeft) + ' 한도가 남아 있습니다.</b> 12월 31일 전에 납입하면 ' +
-        wonText(r.pen.capLeft * r.pen.rate) + '을 더 돌려받습니다. 단, 55세 전에 쓸 돈은 넣지 마세요(중도해지 시 16.5% 기타소득세).</div>';
+    if (r.pen.capLeft > 0 && taxLeft <= 0){
+      pcall += '<div class="callout warn"><b>한도는 ' + wonText(r.pen.capLeft) + ' 남았지만, 지금은 더 넣어도 세금이 줄지 않습니다.</b> ' +
+        '이 계산으로는 낼 세금이 이미 0원입니다. 세액공제는 세금을 0원 밑으로 돌려주지 않으므로 남은 한도를 채워도 추가 절세액은 <b>0원</b>입니다. ' +
+        '실제 환급액은 회사에 낸 기납부세액에 따라 달라지니 홈택스 미리보기로 확인하세요.</div>';
+    } else if (r.pen.capLeft > 0){
+      pcall += '<div class="callout"><b>한도가 ' + wonText(r.pen.capLeft) + ' 남아 있습니다.</b> ';
+      if (extraCredit <= taxLeft){
+        pcall += '12월 31일 전에 채우면 세금이 약 <b>' + wonText(extraSave) + '</b> 줄어듭니다(지방소득세 포함). ';
+      } else {
+        pcall += '다 채우면 세액공제는 ' + wonText(extraCredit) + '이지만, 지금 남은 결정세액(' + wonText(r.final.total) + ', 지방소득세 포함)이 그보다 적어 실제로 줄어드는 세금은 최대 <b>' +
+          wonText(extraSave) + '</b>입니다. 낼 세금이 남아 있는 만큼만 효과가 있습니다. ';
+      }
+      pcall += '단, 55세 전에 쓸 돈은 넣지 마세요(중도해지 시 16.5% 기타소득세).</div>';
     } else {
       pcall += '<div class="callout"><b>한도를 모두 채웠습니다.</b> 추가 납입은 세액공제로 이어지지 않습니다.</div>';
     }

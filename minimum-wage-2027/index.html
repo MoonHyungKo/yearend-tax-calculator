@@ -163,7 +163,7 @@ footer{padding:28px 0 44px;text-align:center;color:#8794a2;font-size:.78rem}
         </div>
         <div class="field full" id="ownerOnly2">
           <label class="check"><input type="checkbox" id="severance" checked> 퇴직금 대상 (1년 이상 계속 근로) — 월급의 1/12을 충당으로 계산</label>
-          <label class="check"><input type="checkbox" id="duruni" checked> 두루누리 대상 여부 확인 (10인 미만 사업장)</label>
+          <label class="check"><input type="checkbox" id="duruni" checked> 두루누리 대상 여부 확인 (10인 미만 · 월보수 270만원 미만 · 신규가입자)</label>
         </div>
       </div>
       <p class="tip">※ 2027년 4대보험은 국민연금 10%(근로자 5%)·건강보험 7.19%(3.595%)·장기요양 건보료의 13.90%·고용보험 1.8%(0.9%) 기준입니다. 고용보험 인상안(2.0%)은 아직 확정 전이라 반영하지 않았습니다.</p>
@@ -194,7 +194,7 @@ footer{padding:28px 0 44px;text-align:center;color:#8794a2;font-size:.78rem}
         <tbody></tbody>
       </table>
     </div>
-    <p class="tip">주 15시간 미만은 주휴수당이 없고 4대보험(국민연금·건강보험·고용보험) 대상도 아닙니다(산재만 적용).</p>
+    <p class="tip">주 15시간 미만은 주휴수당이 없습니다. 4대보험(국민연금·건강보험·고용보험)은 월 소정근로 60시간 이상이면 가입 대상이라, 주 14시간처럼 월 60시간을 넘기면 보험료가 공제되고 그 아래는 산재보험만 적용됩니다.</p>
   </section>
 
   <section class="card">
@@ -231,6 +231,7 @@ footer{padding:28px 0 44px;text-align:center;color:#8794a2;font-size:.78rem}
       <li><b>근로자 4대보험(2027)</b>: 국민연금 5%(기준소득월액 상한 659만·하한 41만), 건강보험 3.595%, 장기요양 = 건강보험료 × 13.90%, 고용보험 0.9%. 각 보험료 10원 미만 절사.</li>
       <li><b>사업주 부담</b>: 근로자와 같은 비율 + 고용안정·직업능력개발 0.25%(150인 미만) + 산재보험(업종별, 기본 도소매·음식·숙박업 0.8% + 출퇴근재해 0.06%). 2027년 업종별 요율은 12월 고시 전이라 2026년 요율입니다.</li>
       <li><b>고용보험</b>: 실업급여 2.0%(근로자 1.0%)는 정부안으로 확정 전이라 현행 1.8%(0.9%)로 계산합니다.</li>
+      <li><b>두루누리</b>: 현행 고시 기준 10인 미만 사업장·월보수 270만원 미만·신규가입자(최근 1년 가입 이력 없음, 최대 36개월)에게 국민연금·고용보험료의 80%(국민연금 월 최대 87,400원)를 지원합니다. 다만 <b>2027년 예산안에는 지원율 80%→60% 인하가 담겨 있어</b> 국회 확정 여부에 따라 지원액이 약 25% 줄 수 있습니다(주 40시간 최저임금 기준 월 103,490원 → 79,160원). 확정 전이라 80%로 계산했습니다.</li>
       <li><b>미포함</b>: 근로소득세·지방소득세, 연장·야간·휴일 가산수당, 연차수당, 비과세 식대·교통비 조정, 두루누리 실제 심사 결과, 사업장별 개별실적요율.</li>
       <li><b>참고용</b>: 정확한 보험료·급여는 4대사회보험 정보연계센터(4insure.or.kr), 근로복지공단(1588-0075), 고용노동부 상담(1350)에서 확인하세요.</li>
     </ul>
@@ -295,7 +296,7 @@ function grossPay(input, year) {
   var wh = input.weekHours, mh = monthHours(wh), key = year === 'y27' ? 'y27' : 'y26';
   if (input.mode === 'monthly' && key === 'y27') return Math.round(Number(input.salary) || 0);
   if (input.mode === 'monthly') return Math.round((Number(input.wage26) || 0) * mh);
-  if (input.mode === 'inclusive') return Math.round((Number(input.wage) || 0) * wh * 365 / 7 / 12);
+  if (input.mode === 'inclusive') return Math.round(hourlyOf(input) * mh);   // 실질 시급 × 월 유급시간(표와 같은 기준)
   return Math.round((key === 'y27' ? Number(input.wage) : Number(input.wage26)) || 0) * mh;
 }
 function hourlyOf(input) {
@@ -444,7 +445,7 @@ function render() {
     cards.push({ k: '퇴직금 충당', v: won(r.severance27), cls: '' });
     cards.push({ k: '월 총인건비', v: won(r.totalCost27), cls: 'accent' });
     cards.push({ k: '2026년 대비 증가', v: (r.costIncrease >= 0 ? '+' : '') + won(r.costIncrease), cls: 'warn' });
-    cards.push({ k: '두루누리 예상', v: r.duruni.eligible ? won(r.duruni.total) : '대상 아님', cls: '' });
+    cards.push({ k: '두루누리 예상 (80% 기준)', v: r.duruni.eligible ? won(r.duruni.total) : '대상 아님', cls: '' });
   }
   $('results').innerHTML = cards.map(function (c) {
     return '<div class="res ' + c.cls + '"><div class="k">' + c.k + '</div><div class="v">' + c.v + '</div></div>';
@@ -479,7 +480,7 @@ function render() {
     rows.push(tr('월 총인건비', won(r.totalCost27), true));
     rows.push(tr('연 총인건비 (×12)', won(r.annualCost27)));
     if (r.duruni.eligible) {
-      rows.push(tr('두루누리 지원 예상 (월)', '-' + won(r.duruni.total)));
+      rows.push(tr('두루누리 지원 예상 (월, 80% 기준)', '-' + won(r.duruni.total)));
       rows.push(tr('지원 반영 후 월 총인건비', won(r.totalCost27 - r.duruni.total), true));
     }
   }
@@ -490,8 +491,8 @@ function render() {
     note.classList.remove('hide');
     var rateTxt = r.costIncreaseRate >= 0
       ? '2026년 대비 <b>' + (r.costIncreaseRate * 100).toFixed(1) + '% 인상</b> — 시급 인상률(3.7%)보다 큰 이유는 4대보험 요율이 함께 올랐기 때문입니다.'
-      : '2026년 대비 <b>' + (Math.abs(r.costIncreaseRate) * 100).toFixed(1) + '% 감소</b> — 입력한 시급이 2026년 기준보다 낮습니다.';
-    note.innerHTML = '사업주 부담은 월급의 <b>' + (r.gross27 ? Math.round((r.employer27.total + r.severance27) / r.gross27 * 100) : 0) + '%</b> 수준입니다. ' + rateTxt;
+      : '2026년 대비 <b>' + (Math.abs(r.costIncreaseRate) * 100).toFixed(1) + '% 감소</b> — 입력한 임금이 2026년 기준보다 낮습니다.';
+    note.innerHTML = '사업주 부담은 월급의 <b>' + (r.gross27 ? ((r.employer27.total + r.severance27) / r.gross27 * 100).toFixed(1) : '0') + '%</b> 수준입니다. ' + rateTxt;
   } else {
     note.classList.add('hide');
   }
